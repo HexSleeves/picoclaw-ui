@@ -1,0 +1,13 @@
+[Unit]
+Description=PicoClaw UI
+After=network.target
+
+[Service]
+ExecStart=/home/exedev/projects/picoclaw-ui/picoclaw-ui
+WorkingDirectory=/home/exedev/projects/picoclaw-ui
+User=exedev
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
