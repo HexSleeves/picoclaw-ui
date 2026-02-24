@@ -454,18 +454,23 @@ func readSession(key string) *Session {
 }
 
 func checkGateway() bool {
+	// First try the health endpoint
 	client := http.Client{Timeout: 2 * time.Second}
 	resp, err := client.Get("http://localhost:18790/health")
-	if err != nil {
-		return false
+	if err == nil {
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		var health struct {
+			Status string `json:"status"`
+		}
+		json.Unmarshal(body, &health)
+		if health.Status == "ok" {
+			return true
+		}
 	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
-	var health struct {
-		Status string `json:"status"`
-	}
-	json.Unmarshal(body, &health)
-	return health.Status == "ok"
+	// Fallback: check if picoclaw gateway process is running
+	out, err := exec.Command("pgrep", "-f", "picoclaw gateway").Output()
+	return err == nil && len(strings.TrimSpace(string(out))) > 0
 }
 
 // --- JSON helpers ---
